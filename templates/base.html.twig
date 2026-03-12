@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Welcome!{% endblock %}</title>
+
+    <link
+        id="bootswatch-theme"
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/lux/bootstrap.min.css"
+    >
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🍺</text></svg>">
+
+    {% block stylesheets %}{% endblock %}
+
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+
+    {# 🔒 IMPORTANT : empêche le scroll global #}
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body>
+<div class="d-flex">
+
+    {# Sidebar #}
+    <nav class="d-flex flex-column flex-shrink-0 p-3 text-bg-primary"
+         style="width: 260px; height: 100vh;">
+
+        <a href="{{ path('app_dashboard') }}"
+           class="d-flex align-items-center mb-3 text-white text-decoration-none">
+            <span class="fs-4 fw-bold">🍺 Beerz</span>
+        </a>
+
+        <hr>
+
+        <ul class="nav nav-pills flex-column mb-auto">
+            {% if app.user %}
+                <li class="nav-item">
+                    <a href="{{ path('app_dashboard') }}"
+                       class="nav-link text-white {% if app.request.get('_route') == 'app_dashboard' %}active{% endif %}">
+                        Dashboard
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+
+        <hr>
+
+        {# Login / Logout #}
+        <div>
+            {% if app.user %}
+                <div class="mb-2 text-white-50">
+                    Connecté : <strong>{{ app.user.firstname }}</strong>
+                </div>
+                <a href="{{ logout_path() }}" class="btn btn-outline-light w-100">
+                    Déconnexion
+                </a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-outline-light w-100">
+                    Connexion
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {# Contenu principal (scrollable uniquement ici) #}
+    <main class="flex-fill p-4 overflow-auto" style="height: 100vh;">
+        {% block body %}{% endblock %}
+    </main>
+
+</div>
+</body>
+</html>
